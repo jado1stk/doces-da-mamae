@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doces da América do Sul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* VOICE: carinhoso, de caderno de receitas de família, para mostrar à mãe
+   IDEA: um caderno de receitas aberto, um país por vez, cartões como fichas
+   PICTURE: faixa cor de doce de leite com o seletor de país grande; fichas com espaço de foto
+   COLOUR and TYPE: doce de leite #c87a2b dominante, chocolate #3a2218 tinta, framboesa #c2185b acento; Yeseva One + Nunito
+   LAYOUT: cabeçalho em faixa cheia, seletor logo abaixo do título, três fichas em grade que viram coluna no celular */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#1c120d);
+  --ink:light-dark(#3a2218,#f6e9dc);
+  --soft:light-dark(#7a5a48,#cdb3a0);
+  --band:light-dark(#c87a2b,#5a3417);
+  --bandInk:#fff8f0;
+  --card:light-dark(#fff,#26180f);
+  --line:light-dark(#ecdccd,#3e2a1d);
+  --ph:light-dark(#f7eadb,#33221a);
+  --acc:light-dark(#c2185b,#f48fb1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:var(--bandInk);padding-bottom:clamp(36px,5vw,72px);position:relative;overflow:hidden}
+header h1{font:400 clamp(32px,5.5vw,52px)/1.05 "Yeseva One",Georgia,serif;margin:0 0 10px;text-wrap:balance;max-width:16ch}
+header p{margin:0 0 26px;max-width:56ch;font-size:17px;opacity:.95}
+.drops{position:absolute;right:-30px;top:-20px;width:min(420px,45vw);opacity:.22;pointer-events:none}
+.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:relative}
+.pick label{font-weight:800}
+.sel{position:relative}
+select{appearance:none;font:600 18px/1.2 Nunito,sans-serif;color:#3a2218;background:#fff8f0;border:0;border-radius:14px;padding:14px 48px 14px 18px;min-height:52px;min-width:260px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.sel::after{content:"";position:absolute;right:18px;top:50%;width:10px;height:10px;border:solid #3a2218;border-width:0 3px 3px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+select:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.country{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 22px}
+.country h2{font:400 clamp(26px,3.5vw,36px)/1.1 "Yeseva One",Georgia,serif;margin:0}
+.country span{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:22px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 18px rgba(58,34,24,.07)}
+.photo{aspect-ratio:4/3;background:var(--ph);display:grid;place-items:center;color:var(--soft);font-size:14px;text-align:center;position:relative}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo svg{width:84px;height:84px;display:block;margin:0 auto 6px}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.body h3{font:400 24px/1.15 "Yeseva One",Georgia,serif;margin:0}
+.desc{margin:0;color:var(--soft)}
+.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.meta b{color:var(--acc);font-weight:800}
+.toggle{margin-top:auto;align-self:flex-start;font:800 15px Nunito,sans-serif;color:var(--acc);background:none;border:2px solid var(--acc);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+.toggle:hover{background:var(--acc);color:var(--card)}
+.details{display:none;border-top:1px dashed var(--line);padding-top:12px}
+.card.open .details{display:block}
+.details h4{margin:8px 0 6px;font-size:15px;font-weight:800}
+.details ul,.details ol{margin:0 0 6px;padding-left:22px}
+.details li{margin:3px 0}
+.note{color:var(--soft);font-size:14px;margin:26px 0 0}
+footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px}
+.addbtn{font:800 16px Nunito,sans-serif;color:#3a2218;background:#fff8f0;border:0;border-radius:999px;padding:12px 20px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);text-decoration:none;display:inline-flex;align-items:center}
+.tag{align-self:flex-start;font-size:13px;font-weight:800;color:var(--acc);border:1px solid currentColor;border-radius:999px;padding:2px 10px}
+.del{font:700 14px Nunito,sans-serif;color:var(--soft);background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px;align-self:flex-start}
+.del.sure{color:var(--acc)}
+.formband{background:light-dark(#fbf1e6,#22160f);border-top:1px solid var(--line)}
+.form{max-width:720px;margin:0 auto}
+.form h2{font:400 clamp(28px,4vw,40px)/1.1 "Yeseva One",Georgia,serif;margin:0 0 6px}
+.form>p{margin:0 0 24px;color:var(--soft)}
+.f{display:flex;flex-direction:column;gap:6px;margin:0 0 20px}
+.f>label,.f legend{font-weight:800}
+.f small{color:var(--soft);font-size:14px}
+fieldset.f{border:0;padding:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form input[type=text],.form textarea,.form select{font:16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%;box-shadow:none}
+.form select{appearance:auto;min-width:0}
+.form textarea{min-height:76px;resize:vertical}
+.form input:focus-visible,.form textarea:focus-visible,.form select:focus-visible,.form button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.items{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none;counter-reset:n}
+.items li{display:flex;gap:8px;align-items:flex-start}
+.items li::before{counter-increment:n;content:counter(n);flex:none;width:28px;padding-top:13px;text-align:right;color:var(--soft);font-weight:800}
+.items li>input,.items li>textarea{flex:1}
+.rm{flex:none;width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--soft);font-size:22px;cursor:pointer}
+.plus{display:flex;align-items:center;gap:12px;margin-top:8px}
+.plusbtn{width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:800 26px/1 Nunito,sans-serif;cursor:pointer}
+.plusbtn:disabled{opacity:.35;cursor:not-allowed}
+.drop{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.prev{width:120px;aspect-ratio:4/3;border-radius:12px;background:var(--ph) center/cover;border:1.5px dashed var(--line);flex:none}
+.file{font:16px Nunito,sans-serif;color:var(--soft)}
+.file::file-selector-button{font:800 15px Nunito,sans-serif;color:var(--acc);background:var(--card);border:2px solid var(--acc);border-radius:999px;padding:10px 18px;margin-right:12px;cursor:pointer}
+.save{font:800 17px Nunito,sans-serif;color:#fff;background:var(--acc);border:0;border-radius:999px;padding:14px 28px;min-height:52px;cursor:pointer}
+.save:disabled{opacity:.6;cursor:wait}
+.msg{margin:14px 0 0;font-weight:700}
+.msg.err{color:var(--acc)}
+.bad{border-color:var(--acc)!important}
+@media(max-width:600px){.row2{grid-template-columns:1fr}.addbtn{justify-content:center}}
+@media(max-width:600px){select{min-width:0;width:100%}.pick{flex-direction:column;align-items:stretch}.drops{display:none}}
+@media(prefers-reduced-motion:no-preference){.grid .card{animation:up .35s ease both}.grid .card:nth-child(2){animation-delay:.06s}.grid .card:nth-child(3){animation-delay:.12s}@keyframes up{from{opacity:0;transform:translateY(10px)}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg class="drops" viewBox="0 0 200 200" aria-hidden="true"><g fill="#fff"><circle cx="60" cy="70" r="38"/><circle cx="130" cy="50" r="26"/><circle cx="150" cy="120" r="44"/><circle cx="80" cy="150" r="22"/></g></svg>
+  <div class="wrap">
+    <h1>Doces da América do Sul</h1>
+    <p>Receitas de doces famosos de cada país do continente. Escolha um país para ver as receitas ou adicione a sua.</p>
+    <div class="pick">
+      <label for="pais">País</label>
+      <div class="sel"><select id="pais"></select></div>
+      <a class="addbtn" href="#nova-receita" id="goadd">+ Adicionar receita</a>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div class="country"><h2 id="nome"></h2><span id="capital"></span></div>
+    <div class="grid" id="grid"></div>
+    <p class="note" id="note">Protótipo. As fotos das receitas tradicionais serão adicionadas depois.</p>
+  </div>
+</main>
+<section class="band formband" id="nova-receita">
+  <form class="form" id="form" novalidate>
+    <h2>Adicionar receita</h2>
+    <p>Preencha os campos e a receita aparece no país escolhido.</p>
+
+    <div class="f">
+      <label for="f-foto">Foto</label>
+      <div class="drop"><div class="prev" id="prev"></div>
+        <div><input class="file" type="file" id="f-foto" accept="image/*"><br><small>Opcional. JPG ou PNG.</small></div></div>
+    </div>
+
+    <div class="row2">
+      <div class="f"><label for="f-nome">Nome da receita</label><input type="text" id="f-nome" maxlength="80" placeholder="Ex.: Bolo de fubá da vovó"></div>
+      <div class="f"><label for="f-pais">País</label><select id="f-pais"></select></div>
+    </div>
+
+    <fieldset class="f">
+      <legend>Ingredientes</legend>
+      <ol class="items" id="ing"></ol>
+      <div class="plus"><button type="button" class="plusbtn" id="add-ing" aria-label="Adicionar ingrediente">+</button><small id="c-ing"></small></div>
+    </fieldset>
+
+    <fieldset class="f">
+      <legend>Modo de preparo</legend>
+      <ol class="items" id="modo"></ol>
+      <div class="plus"><button type="button" class="plusbtn" id="add-modo" aria-label="Adicionar passo">+</button><small id="c-modo"></small></div>
+    </fieldset>
+
+    <div class="row2">
+      <div class="f"><label for="f-tempo">Tempo de preparo</label><input type="text" id="f-tempo" maxlength="40" placeholder="Ex.: 1 h 20 min"></div>
+      <div class="f"><label for="f-rende">Rendimento</label><input type="text" id="f-rende" maxlength="40" placeholder="Ex.: 12 porções"></div>
+    </div>
+
+    <button class="save" type="submit" id="save">Salvar receita</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+</section>
+<footer>Feito com carinho · Doces da América do Sul</footer>
+
+<script>
+{
+/* Para colocar uma foto: salve a imagem na pasta "fotos" e preencha o campo foto, por exemplo foto:"fotos/brigadeiro.jpg" */
+const PAISES = [
+ {id:"argentina",nome:"Argentina",bandeira:"🇦🇷",capital:"Buenos Aires",receitas:[
+  {nome:"Alfajor de maisena",desc:"Biscoitinhos macios de amido de milho recheados com doce de leite e coco ralado na borda.",tempo:"1 h",rende:"20 unidades",foto:"",
+   ing:["200 g de amido de milho","100 g de farinha de trigo","100 g de manteiga","80 g de açúcar","2 gemas","1 colher (chá) de fermento","400 g de doce de leite","Coco ralado"],
+   modo:["Bata a manteiga com o açúcar e junte as gemas.","Acrescente o amido, a farinha e o fermento até formar uma massa lisa.","Abra a massa com 0,5 cm, corte discos e asse a 180 °C por 10 a 12 minutos, sem dourar.","Depois de frios, una dois discos com doce de leite e passe a borda no coco."]},
+  {nome:"Chocotorta",desc:"Torta gelada sem forno, com biscoito de chocolate molhado no café e creme de doce de leite.",tempo:"20 min + geladeira",rende:"10 porções",foto:"",
+   ing:["400 g de biscoito de chocolate","500 g de doce de leite","400 g de cream cheese","1 xícara de café fraco ou leite","Chocolate em pó para polvilhar"],
+   modo:["Misture o doce de leite com o cream cheese até ficar homogêneo.","Molhe rapidamente os biscoitos no café e forre o fundo de um refratário.","Alterne camadas de creme e biscoito, terminando com creme.","Polvilhe chocolate e leve à geladeira por pelo menos 4 horas."]},
+  {nome:"Pastafrola",desc:"Torta de massa amanteigada com doce de marmelo e a clássica treliça por cima.",tempo:"1 h 10 min",rende:"8 porções",foto:"",
+   ing:["300 g de farinha de trigo","150 g de manteiga","100 g de açúcar","1 ovo e 1 gema","Raspas de 1 limão","1 colher (chá) de fermento","500 g de doce de marmelo"],
+   modo:["Amasse a farinha, a manteiga, o açúcar, os ovos, as raspas e o fermento.","Forre uma forma com dois terços da massa.","Amoleça o marmelo com um pouco de água quente e espalhe sobre a massa.","Faça tiras com o resto da massa, monte a treliça e asse a 180 °C por 35 minutos."]}
+ ]},
+ {id:"bolivia",nome:"Bolívia",bandeira:"🇧🇴",capital:"Sucre e La Paz",receitas:[
+  {nome:"Buñuelos com melado",desc:"Bolinhos fritos leves e aerados, servidos com calda de rapadura e canela, típicos do Natal.",tempo:"1 h 30 min",rende:"15 unidades",foto:"",
+   ing:["500 g de farinha de trigo","10 g de fermento biológico seco","1 colher (sopa) de açúcar","1 pitada de sal","Água morna","Óleo para fritar","250 g de rapadura","1 pau de canela"],
+   modo:["Misture a farinha, o fermento, o açúcar e o sal com água morna até obter massa mole.","Deixe crescer por 1 hora.","Com as mãos molhadas, abra porções da massa e frite em óleo quente até dourar.","Derreta a rapadura com 1 xícara de água e a canela e sirva por cima."]},
+  {nome:"Tawa-tawa",desc:"Massinha frita em losangos, crocante, regada com mel. Clássico do carnaval boliviano.",tempo:"40 min",rende:"30 unidades",foto:"",
+   ing:["2 xícaras de farinha de trigo","2 ovos","2 colheres (sopa) de manteiga","1 colher (chá) de fermento","Leite morno","Óleo para fritar","Mel ou calda de açúcar"],
+   modo:["Misture a farinha, os ovos, a manteiga e o fermento, juntando leite até soltar das mãos.","Abra bem fino e corte em losangos.","Frite em óleo quente até inflar e dourar.","Escorra e regue com mel na hora de servir."]},
+  {nome:"Helado de canela",desc:"Sorvete raspado de canela e cravo, vermelhinho, vendido nas ruas de Sucre e Cochabamba.",tempo:"20 min + congelador",rende:"6 porções",foto:"",
+   ing:["1 litro de água","1 xícara de açúcar","4 paus de canela","6 cravos","Suco de 1 limão","Gotas de corante vermelho (opcional)"],
+   modo:["Ferva a água com a canela e os cravos por 10 minutos.","Junte o açúcar, mexa até dissolver e deixe esfriar.","Coe, junte o limão e o corante.","Congele, raspando com um garfo a cada 40 minutos, até virar raspadinha."]}
+ ]},
+ {id:"brasil",nome:"Brasil",bandeira:"🇧🇷",capital:"Brasília",receitas:[
+  {nome:"Brigadeiro",desc:"A estrela das festas: leite condensado com chocolate, enrolado no granulado.",tempo:"30 min",rende:"25 unidades",foto:"",
+   ing:["1 lata de leite condensado","1 colher (sopa) de manteiga","3 colheres (sopa) de chocolate em pó","Chocolate granulado"],
+   modo:["Leve o leite condensado, a manteiga e o chocolate ao fogo baixo.","Mexa sem parar até desgrudar do fundo da panela.","Passe para um prato untado e deixe esfriar.","Com as mãos untadas, enrole bolinhas e passe no granulado."]},
+  {nome:"Pudim de leite condensado",desc:"Pudim lisinho com calda de caramelo, feito em banho-maria.",tempo:"1 h 30 min + geladeira",rende:"10 porções",foto:"",
+   ing:["1 lata de leite condensado","A mesma medida de leite","3 ovos","1 xícara de açúcar para a calda"],
+   modo:["Derreta o açúcar em fogo baixo até virar caramelo e forre a forma de furo.","Bata no liquidificador o leite condensado, o leite e os ovos.","Despeje na forma e asse em banho-maria a 180 °C por cerca de 1 hora.","Leve à geladeira por 4 horas e desenforme."]},
+  {nome:"Quindim",desc:"Doce amarelinho e brilhante de gemas e coco, de origem nordestina.",tempo:"1 h",rende:"12 unidades",foto:"",
+   ing:["12 gemas","250 g de açúcar","100 g de coco ralado","1 colher (sopa) de manteiga derretida","Manteiga e açúcar para as forminhas"],
+   modo:["Passe as gemas pela peneira.","Misture com o açúcar, o coco e a manteiga, sem bater.","Distribua em forminhas untadas e açucaradas.","Asse em banho-maria a 180 °C por 40 minutos e desenforme depois de frio."]}
+ ]},
+ {id:"chile",nome:"Chile",bandeira:"🇨🇱",capital:"Santiago",receitas:[
+  {nome:"Leche asada",desc:"Parente do pudim, com a superfície tostadinha no forno e calda de caramelo.",tempo:"1 h",rende:"6 porções",foto:"",
+   ing:["1 litro de leite","4 ovos","1 xícara de açúcar","1 colher (chá) de essência de baunilha","Raspas de limão"],
+   modo:["Ferva o leite com as raspas de limão e deixe amornar.","Bata os ovos com o açúcar e a baunilha e junte o leite aos poucos.","Despeje em forminhas caramelizadas.","Asse em banho-maria a 180 °C por 40 minutos, até dourar por cima."]},
+  {nome:"Calzones rotos",desc:"Massinhas fritas com um nó no meio, polvilhadas com açúcar de confeiteiro.",tempo:"45 min",rende:"30 unidades",foto:"",
+   ing:["3 xícaras de farinha de trigo","2 ovos","1/2 xícara de açúcar","3 colheres (sopa) de manteiga","1 colher (chá) de fermento","Raspas de laranja","Óleo para fritar","Açúcar de confeiteiro"],
+   modo:["Faça uma massa com todos os ingredientes, menos o óleo e o açúcar de confeiteiro.","Abra fino e corte retângulos com um corte no meio.","Passe uma ponta pelo corte para formar o nó.","Frite até dourar e polvilhe açúcar de confeiteiro."]},
+  {nome:"Sopaipillas pasadas",desc:"Discos fritos de abóbora mergulhados em calda de chancaca, ideais para dias de chuva.",tempo:"1 h",rende:"20 unidades",foto:"",
+   ing:["500 g de farinha de trigo","1 xícara de abóbora cozida e amassada","3 colheres (sopa) de manteiga derretida","1 colher (chá) de fermento","250 g de rapadura (chancaca)","Casca de laranja e 1 pau de canela"],
+   modo:["Misture a farinha, a abóbora, a manteiga e o fermento até formar massa lisa.","Abra, corte discos e fure com um garfo.","Frite em óleo quente até dourar.","Ferva a rapadura com água, casca de laranja e canela e mergulhe as sopaipillas na calda."]}
+ ]},
+ {id:"colombia",nome:"Colômbia",bandeira:"🇨🇴",capital:"Bogotá",receitas:[
+  {nome:"Natilla",desc:"Creme firme de leite, canela e rapadura, presente em toda mesa de Natal colombiana.",tempo:"40 min",rende:"8 porções",foto:"",
+   ing:["1 litro de leite","200 g de rapadura (panela)","1 xícara de amido de milho","2 paus de canela","1 colher (sopa) de manteiga","Coco ralado (opcional)"],
+   modo:["Ferva 3/4 do leite com a rapadura e a canela.","Dissolva o amido no restante do leite frio.","Junte ao leite quente e mexa sem parar em fogo baixo até engrossar bem.","Acrescente a manteiga e o coco, despeje numa forma e deixe firmar."]},
+  {nome:"Obleas com arequipe",desc:"Dois discos finos de wafer com arequipe (doce de leite) no meio, vendidos em toda esquina.",tempo:"10 min",rende:"6 unidades",foto:"",
+   ing:["12 obleas (discos de wafer)","1 xícara de arequipe ou doce de leite","Queijo ralado (opcional)","Geleia de amora (opcional)"],
+   modo:["Espalhe uma camada de arequipe sobre uma oblea.","Se quiser, junte geleia de amora e queijo ralado.","Cubra com outra oblea e aperte levemente.","Sirva na hora para continuar crocante."]},
+  {nome:"Merengón",desc:"Merengue crocante coberto com chantilly e frutas como morango e graviola.",tempo:"2 h",rende:"8 porções",foto:"",
+   ing:["4 claras","1 xícara de açúcar","1 colher (chá) de suco de limão","300 ml de creme de leite fresco","2 xícaras de morangos","Polpa de graviola (opcional)"],
+   modo:["Bata as claras em neve, junte o açúcar aos poucos e o limão até ficar brilhante.","Faça discos de merengue sobre papel-manteiga.","Asse a 100 °C por cerca de 1 h 30 min e deixe secar no forno desligado.","Monte com chantilly e frutas na hora de servir."]}
+ ]},
+ {id:"equador",nome:"Equador",bandeira:"🇪🇨",capital:"Quito",receitas:[
+  {nome:"Higos con queso",desc:"Figos em calda escura de rapadura e canela, servidos com fatias de queijo fresco.",tempo:"2 h",rende:"8 porções",foto:"",
+   ing:["1 kg de figos verdes","500 g de rapadura","4 cravos","2 paus de canela","Queijo fresco em fatias"],
+   modo:["Faça um corte em cruz na ponta de cada figo e ferva em água por 15 minutos; escorra.","Repita a fervura com água nova para tirar o amargo.","Cozinhe os figos com a rapadura, os cravos, a canela e 1 litro de água até a calda engrossar.","Sirva frio com o queijo."]},
+  {nome:"Espumilla",desc:"Merengue de goiaba servido em casquinha, doce de rua tradicional de Quito.",tempo:"20 min",rende:"8 porções",foto:"",
+   ing:["2 claras","1 xícara de polpa de goiaba","1 xícara de açúcar","Granulado colorido","Casquinhas de sorvete"],
+   modo:["Bata as claras até ficarem espumosas.","Junte o açúcar aos poucos e depois a polpa de goiaba.","Bata até ficar firme e brilhante.","Sirva em casquinhas com granulado."]},
+  {nome:"Quimbolitos",desc:"Bolinhos de milho com passas cozidos no vapor, embrulhados em folha de bananeira (achira).",tempo:"1 h 15 min",rende:"15 unidades",foto:"",
+   ing:["250 g de farinha de milho fina","125 g de manteiga","1 xícara de açúcar","4 ovos","1/2 xícara de queijo fresco ralado","1 colher (sopa) de fermento","Uvas-passas","Folhas de bananeira"],
+   modo:["Bata a manteiga com o açúcar e junte os ovos um a um.","Acrescente a farinha, o queijo e o fermento.","Coloque porções nas folhas, com algumas passas, e dobre.","Cozinhe no vapor por 45 minutos."]}
+ ]},
+ {id:"guiana",nome:"Guiana",bandeira:"🇬🇾",capital:"Georgetown",receitas:[
+  {nome:"Cassava pone",desc:"Bolo denso de mandioca ralada, coco e especiarias, preferido nas festas de fim de ano.",tempo:"1 h 20 min",rende:"12 pedaços",foto:"",
+   ing:["500 g de mandioca crua ralada","1 xícara de coco ralado","1 xícara de açúcar mascavo","1/2 xícara de manteiga derretida","1 xícara de leite","1 colher (chá) de canela","1/2 colher (chá) de noz-moscada","1 colher (chá) de gengibre ralado"],
+   modo:["Misture todos os ingredientes numa tigela.","Despeje numa forma untada.","Asse a 180 °C por cerca de 1 hora, até dourar e firmar.","Deixe esfriar antes de cortar em quadrados."]},
+  {nome:"Sugar cake",desc:"Docinho de coco caramelizado e colorido, vendido em saquinhos nas feiras.",tempo:"40 min",rende:"20 unidades",foto:"",
+   ing:["2 xícaras de coco fresco ralado","1 1/2 xícara de açúcar","1/2 xícara de água","1 colher (chá) de gengibre ralado","Corante alimentício (opcional)"],
+   modo:["Ferva o açúcar com a água e o gengibre até formar calda.","Junte o coco e o corante.","Mexa em fogo baixo até a mistura ficar grossa e brilhante.","Faça montinhos com uma colher sobre papel-manteiga e deixe endurecer."]},
+  {nome:"Salara",desc:"Pão doce enrolado com recheio de coco tingido de vermelho.",tempo:"2 h",rende:"2 rolos",foto:"",
+   ing:["500 g de farinha de trigo","10 g de fermento biológico","1/4 de xícara de açúcar","1 xícara de leite morno","3 colheres (sopa) de manteiga","2 xícaras de coco ralado","1 xícara de açúcar para o recheio","Corante vermelho e essência de amêndoa"],
+   modo:["Faça uma massa de pão com a farinha, o fermento, o açúcar, o leite e a manteiga; deixe crescer 1 hora.","Misture o coco, o açúcar, o corante e a essência para o recheio.","Abra a massa, espalhe o recheio e enrole como rocambole.","Deixe crescer mais 20 minutos e asse a 180 °C por 30 minutos."]}
+ ]},
+ {id:"paraguai",nome:"Paraguai",bandeira:"🇵🇾",capital:"Assunção",receitas:[
+  {nome:"Kosereva",desc:"Doce de casca de laranja-azeda cozida no melado, de origem guarani.",tempo:"2 dias (com molho)",rende:"1 pote",foto:"",
+   ing:["6 laranjas-azedas","500 g de rapadura ou melado","1 colher (chá) de cal virgem alimentícia ou bicarbonato","Água"],
+   modo:["Tire a casca das laranjas em tiras e deixe de molho em água com a cal por uma noite.","Lave bem e ferva em várias águas até perder o amargo.","Cozinhe as cascas com a rapadura e um pouco de água em fogo baixo.","Quando a calda escurecer e engrossar, deixe esfriar e guarde em pote."]},
+  {nome:"Dulce de mamón",desc:"Mamão verde em calda, servido com queijo paraguaio.",tempo:"2 h",rende:"8 porções",foto:"",
+   ing:["1 mamão verde grande","500 g de açúcar","4 cravos","1 pau de canela","Queijo fresco para servir"],
+   modo:["Descasque o mamão, tire as sementes e corte em tiras.","Deixe as tiras de molho em água por 1 hora e escorra.","Cozinhe com o açúcar, os cravos, a canela e um pouco de água em fogo baixo.","Quando as tiras ficarem translúcidas e a calda grossa, sirva frio com queijo."]},
+  {nome:"Kaguyjy",desc:"Canjica de milho branco servida fria com mel de cana, receita do interior.",tempo:"2 h + molho",rende:"8 porções",foto:"",
+   ing:["500 g de milho branco para canjica","Água","Mel de cana ou melado a gosto","Leite (opcional)"],
+   modo:["Deixe o milho de molho por uma noite.","Cozinhe em bastante água até ficar macio, cerca de 1 h 30 min.","Escorra parte da água e deixe esfriar.","Sirva em tigelas com mel de cana por cima."]}
+ ]},
+ {id:"peru",nome:"Peru",bandeira:"🇵🇪",capital:"Lima",receitas:[
+  {nome:"Suspiro a la limeña",desc:"Creme de doce de leite coberto com merengue perfumado com vinho do Porto e canela.",tempo:"1 h",rende:"8 porções",foto:"",
+   ing:["1 lata de leite condensado","1 lata de leite evaporado","4 gemas","1 colher (chá) de baunilha","2 claras","1/2 xícara de açúcar","1/4 de xícara de vinho do Porto","Canela em pó"],
+   modo:["Cozinhe o leite condensado com o evaporado mexendo até engrossar como doce de leite mole.","Fora do fogo, junte as gemas e a baunilha e distribua em taças.","Ferva o açúcar com o vinho até ponto de fio e despeje sobre as claras em neve, batendo.","Cubra as taças com o merengue e polvilhe canela."]},
+  {nome:"Picarones",desc:"Rosquinhas fritas de abóbora e batata-doce com calda de rapadura e frutas.",tempo:"2 h",rende:"20 unidades",foto:"",
+   ing:["250 g de abóbora","250 g de batata-doce","500 g de farinha de trigo","10 g de fermento biológico","1 colher (sopa) de açúcar","Óleo para fritar","Calda de rapadura com canela, cravo e casca de laranja"],
+   modo:["Cozinhe a abóbora e a batata-doce, amasse e guarde a água do cozimento.","Misture com a farinha, o fermento, o açúcar e um pouco da água; deixe crescer 1 hora.","Com as mãos molhadas, faça argolas e frite em óleo quente.","Sirva com a calda quente por cima."]},
+  {nome:"Mazamorra morada",desc:"Creme roxo de milho roxo com frutas secas e canela, muitas vezes servido com arroz-doce.",tempo:"1 h 30 min",rende:"8 porções",foto:"",
+   ing:["500 g de milho roxo (ou 1 pacote de chicha morada)","Casca de abacaxi","1 pau de canela e 4 cravos","1 xícara de açúcar","1 xícara de frutas secas (ameixa, damasco)","4 colheres (sopa) de amido de batata","Suco de 1 limão"],
+   modo:["Ferva o milho roxo com a casca de abacaxi, a canela e os cravos em 3 litros de água por 45 minutos; coe.","Junte o açúcar e as frutas secas e cozinhe por 10 minutos.","Engrosse com o amido dissolvido em água fria, mexendo sempre.","Fora do fogo, junte o limão e sirva com canela."]}
+ ]},
+ {id:"suriname",nome:"Suriname",bandeira:"🇸🇷",capital:"Paramaribo",receitas:[
+  {nome:"Bojo",desc:"Bolo úmido de mandioca e coco com passas, sem farinha de trigo.",tempo:"1 h 30 min",rende:"12 pedaços",foto:"",
+   ing:["1 kg de mandioca crua ralada","2 xícaras de coco ralado","1 1/2 xícara de açúcar","125 g de manteiga derretida","3 ovos","1 colher (chá) de canela","1 colher (chá) de essência de amêndoa","1/2 xícara de uvas-passas"],
+   modo:["Esprema a mandioca ralada para tirar parte do líquido.","Misture todos os ingredientes.","Despeje numa forma untada.","Asse a 175 °C por cerca de 1 hora, até dourar."]},
+  {nome:"Fiadoe",desc:"Torta de massa amanteigada com frutas secas e amêndoas, herança holandesa.",tempo:"1 h 20 min",rende:"10 porções",foto:"",
+   ing:["300 g de farinha de trigo","200 g de manteiga","150 g de açúcar","3 ovos","1 colher (chá) de fermento","1 xícara de frutas secas picadas e passas","1/2 xícara de amêndoas","Essência de baunilha"],
+   modo:["Bata a manteiga com o açúcar e junte os ovos e a baunilha.","Acrescente a farinha e o fermento.","Misture as frutas secas e as amêndoas.","Asse em forma redonda a 175 °C por 50 minutos."]},
+  {nome:"Keksi",desc:"Bolo amanteigado e muito rico, servido em aniversários e festas no Suriname.",tempo:"1 h 30 min",rende:"16 pedaços",foto:"",
+   ing:["500 g de manteiga","500 g de açúcar","10 ovos","500 g de farinha de trigo","2 colheres (chá) de fermento","Raspas de limão","Essência de baunilha e de amêndoa","1 dose de rum (opcional)"],
+   modo:["Bata a manteiga com o açúcar até virar um creme claro.","Junte os ovos um a um, batendo bem.","Acrescente as essências, as raspas e o rum, e por último a farinha com o fermento.","Asse a 165 °C por cerca de 1 hora."]}
+ ]},
+ {id:"uruguai",nome:"Uruguai",bandeira:"🇺🇾",capital:"Montevidéu",receitas:[
+  {nome:"Chajá",desc:"Bolo de pão de ló, suspiro, chantilly e pêssego, criado na cidade de Paysandú.",tempo:"1 h + geladeira",rende:"12 porções",foto:"",
+   ing:["1 pão de ló redondo","500 ml de creme de leite fresco","1 lata de pêssegos em calda","2 xícaras de suspiros quebrados","Calda dos pêssegos para molhar"],
+   modo:["Corte o pão de ló em três discos e molhe com a calda.","Bata o creme em chantilly.","Monte camadas de bolo, chantilly, pêssego picado e suspiro.","Cubra tudo com chantilly e suspiro e gele por 2 horas."]},
+  {nome:"Postre Massini",desc:"Pão de ló com creme chantilly e cobertura de gema caramelizada.",tempo:"1 h 30 min",rende:"10 porções",foto:"",
+   ing:["1 pão de ló","500 ml de creme de leite fresco","100 g de açúcar de confeiteiro","6 gemas","150 g de açúcar","1/4 de xícara de água"],
+   modo:["Corte o pão de ló em dois discos e recheie com chantilly.","Ferva o açúcar com a água até ponto de fio e despeje nas gemas batidas, batendo sempre.","Espalhe o creme de gemas por cima do bolo.","Polvilhe açúcar e queime com maçarico até caramelizar."]},
+  {nome:"Martín Fierro",desc:"A sobremesa mais simples do país: fatia de queijo com doce de marmelo ou batata-doce.",tempo:"5 min",rende:"4 porções",foto:"",
+   ing:["200 g de queijo fresco ou colonial","200 g de doce de marmelo ou de batata-doce"],
+   modo:["Corte o queijo em fatias de 1 cm.","Corte o doce na mesma espessura.","Monte uma fatia de queijo com uma de doce por cima.","Sirva em temperatura ambiente."]}
+ ]},
+ {id:"venezuela",nome:"Venezuela",bandeira:"🇻🇪",capital:"Caracas",receitas:[
+  {nome:"Quesillo",desc:"Pudim venezuelano de leite condensado e ovos, com furinhos característicos.",tempo:"1 h 15 min + geladeira",rende:"8 porções",foto:"",
+   ing:["1 lata de leite condensado","1 1/2 xícara de leite","5 ovos","1 colher (chá) de baunilha","1 xícara de açúcar para o caramelo"],
+   modo:["Faça um caramelo com o açúcar e forre a forma.","Bata os ovos, o leite condensado, o leite e a baunilha.","Despeje na forma, tampe e cozinhe em banho-maria por 50 minutos.","Gele por 4 horas e desenforme."]},
+  {nome:"Bienmesabe",desc:"Bolo de camadas com creme de coco e gemas, finalizado com merengue e canela.",tempo:"1 h 30 min + geladeira",rende:"10 porções",foto:"",
+   ing:["400 ml de leite de coco","1 xícara de açúcar","6 gemas","1 colher (sopa) de amido de milho","1 pão de ló em fatias","Vinho doce para molhar","Merengue e canela para cobrir"],
+   modo:["Cozinhe o leite de coco com o açúcar, as gemas e o amido, mexendo até engrossar.","Molhe as fatias de pão de ló com o vinho.","Monte camadas de bolo e creme de coco num refratário.","Cubra com merengue, polvilhe canela e gele por 3 horas."]},
+  {nome:"Golfeados",desc:"Caracóis de massa doce com rapadura, anis e queijo, regados com calda pegajosa.",tempo:"2 h 30 min",rende:"12 unidades",foto:"",
+   ing:["500 g de farinha de trigo","10 g de fermento biológico","1 xícara de leite morno","3 colheres (sopa) de manteiga","1 ovo","200 g de rapadura ralada","1 xícara de queijo branco ralado","1 colher (sopa) de sementes de anis"],
+   modo:["Faça uma massa com farinha, fermento, leite, manteiga e ovo; deixe crescer 1 hora.","Abra em retângulo e cubra com rapadura, queijo e anis.","Enrole, corte em fatias e coloque numa forma; deixe crescer 30 minutos.","Asse a 180 °C por 25 minutos e regue com calda de rapadura."]}
+ ]}
+];
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const sel = $("pais"), grid = $("grid"), MAX = 15, LS = "doces-receitas";
+const placeholder = `<div><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="48" rx="22" ry="6" fill="currentColor" opacity=".18"/><path d="M14 36h36l-4 10H18z" fill="currentColor" opacity=".45"/><circle cx="32" cy="26" r="13" fill="currentColor" opacity=".7"/><circle cx="28" cy="22" r="3" fill="#fff" opacity=".6"/></svg>Foto em breve</div>`;
+const opts = PAISES.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join("");
+sel.innerHTML = opts;
+$("f-pais").innerHTML = `<option value="">Escolha o país</option>` + opts;
+
+/* receitas adicionadas: banco da página (compartilhado) ou, sem ele, este navegador */
+let extras = [], db = null, assets = null, canWrite = true, current = "brasil";
+const fotoUrl = r => r.fotoId ? "/_blob/" + encodeURIComponent(r.fotoId) : (typeof r.fotoData === "string" && r.fotoData.startsWith("data:image/") ? r.fotoData : "");
+function lsLoad(){ try { return JSON.parse(localStorage.getItem(LS)) || []; } catch { return []; } }
+function lsSave(){ try { localStorage.setItem(LS, JSON.stringify(extras)); return true; } catch { return false; } }
+extras = lsLoad();
+
+function card(r, key, added){
+  const foto = added ? fotoUrl(r) : r.foto;
+  const ing = Array.isArray(r.ing) ? r.ing : [], modo = Array.isArray(r.modo) ? r.modo : [];
+  return `<article class="card" data-key="${esc(key)}">
+      <div class="photo">${foto ? `<img src="${esc(foto)}" alt="${esc(r.nome)}">` : placeholder}</div>
+      <div class="body">
+        ${added ? `<span class="tag">Receita adicionada</span>` : ""}
+        <h3>${esc(r.nome)}</h3>
+        ${r.desc ? `<p class="desc">${esc(r.desc)}</p>` : ""}
+        <div class="meta"><span><b>Tempo</b> ${esc(r.tempo)}</span><span><b>Rende</b> ${esc(r.rende)}</span></div>
+        <div class="details" id="d-${esc(key)}">
+          <h4>Ingredientes</h4><ul>${ing.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+          <h4>Modo de preparo</h4><ol>${modo.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+        </div>
+        <button class="toggle" type="button" aria-expanded="false" aria-controls="d-${esc(key)}">Ver receita</button>
+        ${added && canWrite ? `<button class="del" type="button" data-id="${esc(r.id)}">Excluir receita</button>` : ""}
+      </div>
+    </article>`;
+}
+
+function render(id){
+  const p = PAISES.find(x => x.id === id) || PAISES.find(x => x.id === "brasil");
+  current = p.id; sel.value = p.id;
+  const mine = extras.filter(r => r.pais === p.id).sort((a, b) => (a.criado || 0) - (b.criado || 0));
+  $("nome").textContent = p.nome;
+  $("capital").textContent = `Capital: ${p.capital} · ${p.receitas.length + mine.length} receitas`;
+  grid.innerHTML = p.receitas.map((r, i) => card(r, p.id + "-" + i, false)).join("") + mine.map(r => card(r, "x-" + r.id, true)).join("");
+}
+
+grid.addEventListener("click", async e => {
+  const b = e.target.closest(".toggle");
+  if (b){
+    const open = b.closest(".card").classList.toggle("open");
+    b.setAttribute("aria-expanded", open);
+    b.textContent = open ? "Fechar receita" : "Ver receita";
+    return;
+  }
+  const d = e.target.closest(".del"); if (!d) return;
+  if (!d.classList.contains("sure")){ d.classList.add("sure"); d.textContent = "Clique de novo para confirmar"; setTimeout(() => { if (d.isConnected){ d.classList.remove("sure"); d.textContent = "Excluir receita"; } }, 4000); return; }
+  const rid = d.dataset.id;
+  try {
+    if (db) await db.collection("receitas").doc(rid).delete();
+    else { extras = extras.filter(r => r.id !== rid); lsSave(); render(current); }
+  } catch { d.textContent = "Não foi possível excluir"; }
+});
+sel.addEventListener("change", () => { location.hash = sel.value; render(sel.value); });
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (PAISES.some(p => p.id === h)) render(h); });
+$("goadd").addEventListener("click", () => { $("f-pais").value = current; });
+
+/* ---------- formulário ---------- */
+function addRow(listId, value = "", focus = false){
+  const ol = $(listId); if (ol.children.length >= MAX) return;
+  const li = document.createElement("li");
+  const ph = listId === "ing" ? "Ex.: 2 xícaras de açúcar" : "Descreva este passo";
+  const f = listId === "ing" ? document.createElement("input") : document.createElement("textarea");
+  if (listId === "ing"){ f.type = "text"; f.maxLength = 120; } else f.maxLength = 600;
+  f.placeholder = ph; f.value = value;
+  f.setAttribute("aria-label", (listId === "ing" ? "Ingrediente " : "Passo ") + (ol.children.length + 1));
+  li.append(f);
+  if (ol.children.length > 0){
+    const rm = document.createElement("button");
+    rm.type = "button"; rm.className = "rm"; rm.textContent = "×"; rm.setAttribute("aria-label", "Remover");
+    rm.addEventListener("click", () => { li.remove(); counts(); });
+    li.append(rm);
+  }
+  ol.append(li); counts();
+  if (focus) f.focus();
+}
+function counts(){
+  for (const [id, label] of [["ing", "ingredientes"], ["modo", "passos"]]){
+    const n = $(id).children.length;
+    $("add-" + id).disabled = n >= MAX;
+    $("c-" + id).textContent = n >= MAX ? `Máximo de ${MAX} ${label}` : `${n} de ${MAX} ${label}`;
+  }
+}
+$("add-ing").addEventListener("click", () => addRow("ing", "", true));
+$("add-modo").addEventListener("click", () => addRow("modo", "", true));
+function resetForm(){
+  $("form").reset(); $("ing").innerHTML = ""; $("modo").innerHTML = "";
+  addRow("ing"); addRow("modo"); fotoBlob = null; $("prev").style.backgroundImage = "";
+}
+
+/* foto: reduz para no máximo 1000 px antes de salvar */
+let fotoBlob = null;
+$("f-foto").addEventListener("change", async () => {
+  const file = $("f-foto").files[0]; fotoBlob = null; $("prev").style.backgroundImage = "";
+  if (!file) return;
+  try {
+    const img = await createImageBitmap(file);
+    const k = Math.min(1, 1000 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    fotoBlob = await new Promise(r => c.toBlob(r, "image/jpeg", .82));
+    $("prev").style.backgroundImage = `url("${URL.createObjectURL(fotoBlob)}")`;
+  } catch { msg("Não consegui ler essa imagem. Tente outra foto em JPG ou PNG.", true); $("f-foto").value = ""; }
+});
+const toDataUrl = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+$("form").addEventListener("input", e => { e.target.classList?.remove("bad"); if ($("msg").classList.contains("err")) msg(""); });
+function msg(t, err){ $("msg").textContent = t; $("msg").className = "msg" + (err ? " err" : ""); }
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  document.querySelectorAll(".form .bad").forEach(x => x.classList.remove("bad"));
+  const val = id => $(id).value.trim();
+  const list = id => [...$(id).querySelectorAll("input,textarea")].map(x => x.value.trim()).filter(Boolean);
+  const r = { nome: val("f-nome"), pais: $("f-pais").value, ing: list("ing"), modo: list("modo"), tempo: val("f-tempo"), rende: val("f-rende") };
+  const falta = [];
+  if (!r.nome){ falta.push("nome"); $("f-nome").classList.add("bad"); }
+  if (!r.pais){ falta.push("país"); $("f-pais").classList.add("bad"); }
+  if (!r.ing.length){ falta.push("um ingrediente"); $("ing").querySelector("input").classList.add("bad"); }
+  if (!r.modo.length){ falta.push("um passo"); $("modo").querySelector("textarea").classList.add("bad"); }
+  if (!r.tempo){ falta.push("tempo"); $("f-tempo").classList.add("bad"); }
+  if (!r.rende){ falta.push("rendimento"); $("f-rende").classList.add("bad"); }
+  if (falta.length){ msg("Falta preencher: " + falta.join(", ") + ".", true); document.querySelector(".form .bad")?.focus(); return; }
+
+  $("save").disabled = true; msg("Salvando…");
+  try {
+    r.criado = Date.now();
+    if (fotoBlob){
+      if (assets){ const a = await assets.upload(fotoBlob); r.fotoId = a.id; }
+      else { const d = await toDataUrl(fotoBlob); if (d.length < 200000) r.fotoData = d; }
+    }
+    if (db){
+      const ref = db.collection("receitas").doc();
+      await ref.set(r); r.id = ref.id;
+      if (!extras.some(x => x.id === r.id)) extras.push(r);
+    } else {
+      r.id = "r" + r.criado; extras.push(r);
+      if (!lsSave()) throw new Error("ls");
+    }
+    const pais = r.pais, nome = r.nome;
+    resetForm(); location.hash = pais; render(pais);
+    msg(`“${nome}” foi adicionada em ${PAISES.find(p => p.id === pais).nome}.`);
+    grid.lastElementChild?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  } catch (err) {
+    msg(err && err.code === "quota_exceeded" ? "O espaço para receitas está cheio. Exclua alguma antes de salvar." : "Não foi possível salvar agora. Tente de novo em instantes.", true);
+  } finally { $("save").disabled = false; }
+});
+
+resetForm();
+render(location.hash.slice(1));
+if (!window.claude) $("note").textContent = "As receitas que você adicionar ficam salvas neste navegador.";
+
+/* conecta ao banco compartilhado quando disponível */
+(async () => {
+  if (!window.claude || typeof window.claude.use !== "function") return;
+  try {
+    const [d, a, u] = await Promise.all([claude.use("db"), claude.use("assets"), claude.use("user")]);
+    assets = a;
+    if (!d) return;
+    db = d;
+    if (u && typeof u.can === "function"){ try { const w = await u.can("data.write"); if (w === false){ canWrite = false; $("nova-receita").hidden = true; $("goadd").hidden = true; } } catch {} }
+    extras = [];
+    render(current);
+    db.collection("receitas").onSnapshot(snap => {
+      extras = snap.docs.map(x => ({ ...x.data(), id: x.id })).filter(r => r && typeof r.nome === "string");
+      render(current);
+    }, () => { $("note").textContent = "Não foi possível carregar as receitas adicionadas agora."; });
+  } catch {}
+})();
+}
+</script>
+</body>
+</html>

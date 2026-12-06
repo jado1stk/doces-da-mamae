@@ -1,0 +1,2 @@
+Coloque aqui as fotos das receitas (JPG ou PNG).
+Depois preencha o campo foto da receita no index.html, por exemplo: foto:"fotos/brigadeiro.jpg"
